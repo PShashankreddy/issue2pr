@@ -14,26 +14,13 @@ from __future__ import annotations
 
 import subprocess
 import uuid
-from dataclasses import dataclass
 from pathlib import Path
+
+from swe_agent.sandbox.base import CommandResult
 
 DEFAULT_IMAGE = "swe-agent-sandbox:latest"
 DEFAULT_DOCKERFILE_DIR = Path(__file__).resolve().parents[3] / "docker"
 DEFAULT_DOCKERFILE = "sandbox.Dockerfile"
-
-
-@dataclass
-class CommandResult:
-    exit_code: int
-    output: str
-    timed_out: bool = False
-
-    def format(self, timeout: float | None = None) -> str:
-        if self.timed_out:
-            head = f"TIMEOUT: command killed after {timeout}s"
-        else:
-            head = f"exit_code: {self.exit_code}"
-        return f"{head}\n{self.output}" if self.output else head
 
 
 def _truncate(text: str, limit: int) -> str:

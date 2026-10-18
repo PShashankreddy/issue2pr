@@ -1,6 +1,7 @@
 """File-system tools. Every path is confined to the workspace root."""
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -36,6 +37,16 @@ class Workspace:
                 continue
             if p.is_file():
                 yield p
+
+    def snapshot(self) -> dict[str, str]:
+        """Map of relative path -> content hash, for detecting what changed."""
+        snap: dict[str, str] = {}
+        for p in self._iter_files(self.root):
+            try:
+                snap[self._rel(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
+            except OSError:
+                pass
+        return snap
 
     # ---- tools -------------------------------------------------------------
     def list_files(self, path: str = ".") -> str:
@@ -128,3 +139,11 @@ class Workspace:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(content.encode("utf-8"))
         return f"Created {path} ({len(content.splitlines())} lines)."
+
+
+def diff_snapshots(before: dict[str, str], after: dict[str, str]) -> dict[str, list[str]]:
+    return {
+        "added": sorted(set(after) - set(before)),
+        "modified": sorted(p for p in before if p in after and before[p] != after[p]),
+        "deleted": sorted(set(before) - set(after)),
+    }

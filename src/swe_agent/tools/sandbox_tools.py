@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 from swe_agent.llm.base import ToolSpec
-from swe_agent.sandbox.docker_sandbox import DockerSandbox
+from swe_agent.sandbox.base import CommandRunner
 from swe_agent.tools.registry import Tool, _schema
 
 
-def build_sandbox_tools(sb: DockerSandbox) -> list[Tool]:
+def build_sandbox_tools(sb: CommandRunner) -> list[Tool]:
     def run_command(command: str) -> str:
         return sb.run(command).format(sb.timeout)
 
